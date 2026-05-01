@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Badge Configurator — OpenTentacle Labels</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 3rem 1rem;
+    }
+
+    a { color: #58a6ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    header { text-align: center; margin-bottom: 2.5rem; }
+    header .back { display: block; font-size: .85rem; color: #8b949e; margin-bottom: 1rem; }
+    header h1 { font-size: 1.6rem; font-weight: 600; margin-bottom: .4rem; }
+    header p { color: #8b949e; font-size: .95rem; }
+
+    .card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 1.75rem;
+      width: 100%;
+      max-width: 680px;
+      margin-bottom: 1.5rem;
+    }
+
+    .field { margin-bottom: 1.4rem; }
+    .field:last-child { margin-bottom: 0; }
+
+    label, .field-label {
+      display: block;
+      font-size: .8rem;
+      font-weight: 600;
+      color: #8b949e;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      margin-bottom: .6rem;
+    }
+
+    select {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      color: #e6edf3;
+      font-size: .95rem;
+      padding: .5rem .85rem;
+      cursor: pointer;
+      outline: none;
+      transition: border-color .15s;
+    }
+    select:focus { border-color: #58a6ff; }
+
+    /* ── Button groups ────────────────────────────────────── */
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .lvl-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: #21262d; border: 1px solid #30363d; border-radius: 6px;
+      color: #c9d1d9; cursor: pointer; font-size: .87rem; padding: 6px 13px;
+      transition: background .12s, border-color .12s, color .12s;
+    }
+    .lvl-btn:hover { border-color: var(--lc, #58a6ff); }
+    .lvl-btn.active {
+      border-color: var(--lc);
+      background: color-mix(in srgb, var(--lc) 18%, #21262d);
+      color: #fff;
+    }
+    .lvl-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--lc); flex-shrink: 0; }
+    .lvl-letter { font-weight: 700; }
+
+    .type-btn {
+      background: #21262d; border: 1px solid #30363d; border-radius: 6px;
+      color: #c9d1d9; cursor: pointer; font-size: .85rem; padding: 5px 12px;
+      transition: background .12s, border-color .12s, color .12s;
+    }
+    .type-btn:hover { border-color: #58a6ff; }
+    .type-btn.active {
+      border-color: #58a6ff; background: rgba(88,166,255,.12); color: #fff;
+    }
+
+    .lvl-desc { font-size: .82rem; color: #8b949e; margin-top: .55rem; min-height: 1.1em; }
+
+    /* ── Compound rows ────────────────────────────────────── */
+    #row-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+
+    .c-row {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      background: #0d1117; border: 1px solid #30363d; border-radius: 7px;
+      padding: 8px 10px;
+    }
+    .c-row-num {
+      font-size: .73rem; color: #484f58; min-width: 14px;
+      text-align: center; user-select: none; flex-shrink: 0;
+    }
+
+    .c-lvl-btn {
+      width: 26px; height: 26px; border-radius: 5px;
+      border: 1px solid #30363d; background: #21262d; color: #8b949e;
+      font-size: .75rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .1s, border-color .1s, color .1s; flex-shrink: 0;
+    }
+    .c-lvl-btn:hover { border-color: var(--lc); }
+    .c-lvl-btn.active { background: var(--lc); border-color: var(--lc); color: var(--ltc); }
+
+    .c-type-btn {
+      height: 26px; padding: 0 8px; border-radius: 5px;
+      border: 1px solid #30363d; background: #21262d; color: #8b949e;
+      font-size: .72rem; cursor: pointer; white-space: nowrap;
+      display: flex; align-items: center;
+      transition: background .1s, border-color .1s, color .1s; flex-shrink: 0;
+    }
+    .c-type-btn:hover { border-color: #58a6ff; }
+    .c-type-btn.active { border-color: #58a6ff; background: rgba(88,166,255,.15); color: #fff; }
+    .c-type-btn:disabled { opacity: .25; cursor: not-allowed; }
+
+    .c-sep { width: 1px; height: 20px; background: #21262d; flex-shrink: 0; }
+
+    .c-remove {
+      margin-left: auto; flex-shrink: 0;
+      background: none; border: 1px solid transparent; border-radius: 5px;
+      color: #484f58; cursor: pointer; font-size: 1.1rem; line-height: 1;
+      padding: 2px 7px; transition: color .12s, border-color .12s;
+    }
+    .c-remove:hover { color: #f85149; border-color: #f85149; }
+    .c-remove:disabled { opacity: .25; cursor: default; pointer-events: none; }
+
+    #add-row-btn {
+      background: #21262d; border: 1px dashed #30363d; border-radius: 6px;
+      color: #8b949e; cursor: pointer; font-size: .85rem; padding: 6px 14px;
+      transition: border-color .12s, color .12s;
+    }
+    #add-row-btn:hover { border-color: #58a6ff; color: #58a6ff; }
+    #add-row-btn:disabled { opacity: .35; cursor: default; pointer-events: none; }
+
+    /* ── Preview card ─────────────────────────────────────── */
+    #preview-wrap {
+      display: flex; justify-content: center; align-items: center;
+      background: #0d1117; border: 1px solid #30363d; border-radius: 8px;
+      padding: 2rem; margin-bottom: 1.25rem; min-height: 80px;
+    }
+    #preview-wrap svg { display: block; }
+
+    .label-row {
+      display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .label-row code {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: .9rem; color: #79c0ff; flex: 1; word-break: break-all;
+    }
+
+    .action-row { display: flex; gap: .75rem; flex-wrap: wrap; }
+
+    .small-btn, .action-btn {
+      background: #21262d; border: 1px solid #30363d; border-radius: 6px;
+      color: #c9d1d9; cursor: pointer; font-size: .85rem; padding: .45rem 1rem;
+      transition: background .12s, border-color .12s;
+    }
+    .small-btn:hover, .action-btn:hover { background: #30363d; border-color: #8b949e; }
+    .small-btn.flash, .action-btn.flash { color: #56d364; border-color: #56d364; }
+
+    .field-sep { border: none; border-top: 1px solid #21262d; margin: 1.2rem 0 1.4rem; }
+
+    .import-row { display: flex; gap: 8px; align-items: stretch; }
+    #label-input {
+      flex: 1; min-width: 0;
+      background: #0d1117; border: 1px solid #30363d; border-radius: 6px;
+      color: #e6edf3; font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: .88rem; padding: .45rem .85rem; outline: none;
+      transition: border-color .15s;
+    }
+    #label-input:focus  { border-color: #58a6ff; }
+    #label-input.valid  { border-color: #56d364; }
+    #label-input.error  { border-color: #f85149; }
+    #apply-label-btn {
+      background: #21262d; border: 1px solid #30363d; border-radius: 6px;
+      color: #c9d1d9; cursor: pointer; font-size: .85rem; padding: .45rem 1rem;
+      white-space: nowrap; transition: background .12s, border-color .12s;
+    }
+    #apply-label-btn:not(:disabled):hover { background: #30363d; border-color: #8b949e; }
+    #apply-label-btn:disabled { opacity: .4; cursor: not-allowed; }
+    .import-msg { font-size: .8rem; margin-top: .4rem; min-height: 1.1em; }
+    .import-msg.ok    { color: #56d364; }
+    .import-msg.error { color: #f85149; }
+
+    footer { margin-top: 3rem; text-align: center; font-size: .82rem; color: #484f58; }
+  </style>
+</head>
+<body>
+
+<header>
+  <a class="back" href="https://labels.opententacle.com/">← labels.opententacle.com</a>
+  <h1>Badge Configurator</h1>
+  <p>Select a style, level, and media type to generate your OTL badge.</p>
+</header>
+
+<!-- Form card -->
+<div class="card">
+
+  <!-- Style -->
+  <div class="field">
+    <label for="style-select">Style</label>
+    <select id="style-select" onchange="onStyleChange()">
+      <option value="seal">Seal (56 × 56 px)</option>
+      <option value="strip" selected>Strip (260 × 40 px)</option>
+      <option value="compound">Compound — multi-row strip</option>
+    </select>
+  </div>
+
+  <!-- Single pickers (seal / strip) -->
+  <div id="single-pickers">
+    <div class="field">
+      <label>Level</label>
+      <div class="btn-group" id="level-picker"></div>
+      <div class="lvl-desc" id="lvl-desc"></div>
+    </div>
+    <div class="field">
+      <label>Media type</label>
+      <div class="btn-group" id="type-picker"></div>
+    </div>
+  </div>
+
+  <!-- Compound pickers -->
+  <div id="compound-pickers" hidden>
+    <div class="field-label">Rows</div>
+    <div id="row-list"></div>
+    <button id="add-row-btn" onclick="addRow()">+ Add row</button>
+  </div>
+
+  <hr class="field-sep">
+
+  <!-- Import -->
+  <div class="field">
+    <label for="label-input">Import label string</label>
+    <div class="import-row">
+      <input type="text" id="label-input" placeholder="OTL:H-txt+G-img"
+             spellcheck="false" autocomplete="off"
+             oninput="onLabelInput()" onkeydown="if(event.key==='Enter')applyLabel()"/>
+      <button id="apply-label-btn" onclick="applyLabel()" disabled>Apply</button>
+    </div>
+    <div id="label-input-msg" class="import-msg"></div>
+  </div>
+
+</div>
+
+<!-- Preview card -->
+<div class="card">
+  <div id="preview-wrap"><div id="preview"></div></div>
+  <div class="label-row">
+    <code id="label-string">—</code>
+    <button class="small-btn" id="copy-label-btn" onclick="copyLabel()">Copy label</button>
+  </div>
+  <div class="action-row">
+    <button class="action-btn" id="copy-svg-btn" onclick="copySVG()">Copy SVG</button>
+    <button class="action-btn" onclick="downloadSVG()">Download .svg</button>
+  </div>
+</div>
+
+<footer>
+  <a href="https://github.com/opententacle/labels">opententacle/labels</a>
+  &nbsp;·&nbsp; CC0 1.0
+</footer>
+
+<script>
+// ── Data ──────────────────────────────────────────────────────────────────
+const LEVELS = {
+  H: { name: 'Human',         desc: 'No AI tools used in creation.',                                                       color: '#2ea44f', idx: 0, textColor: '#0d1117' },
+  A: { name: 'Assisted',      desc: 'AI used for mechanical tasks — spell-check, upscaling, autocomplete.',                color: '#e3b341', idx: 1, textColor: '#0d1117' },
+  C: { name: 'Collaborative', desc: 'AI contributed substantially; human directed, reviewed, and edited the final work.',  color: '#d97706', idx: 2, textColor: '#ffffff' },
+  G: { name: 'Generated',     desc: 'AI produced the core output; human curated or lightly edited.',                       color: '#cf4a4a', idx: 3, textColor: '#ffffff' },
+  X: { name: 'Autonomous',    desc: 'Fully AI-generated with minimal human review.',                                       color: '#7c3aed', idx: 4, textColor: '#ffffff' },
+}
+const TYPES = { txt: 'Text', img: 'Image', vid: 'Video', aud: 'Audio', code: 'Code', mix: 'Mixed' }
+
+// ── SVG constants (mirror generate.py / src/lib/index.ts) ─────────────────
+const W = 260, LEFT_W = 68, TRACK_X1 = 84, TRACK_W = 160
+const DARK = '#161b22', DARKER = '#0d1117', WHITE = '#ffffff', LABEL_COL = '#c9d1d9'
+const FONT = 'DejaVu Sans,Verdana,Geneva,sans-serif'
+
+// ── State ─────────────────────────────────────────────────────────────────
+const state = {
+  style: 'strip',
+  level: 'A',
+  type:  'txt',
+  rows:  [{ level: 'H', type: 'txt' }, { level: 'G', type: 'img' }],
+}
+let LOGO_CONTENT = ''
+let currentSVG   = ''
+
+// ── Logo loader ───────────────────────────────────────────────────────────
+async function loadLogo() {
+  try {
+    const res  = await fetch('../badges/svg/logo.svg')
+    const text = await res.text()
+    const layers = [...text.matchAll(/<g\s[^>]*inkscape:groupmode="layer"[^>]*>(.*?)<\/g>/gs)]
+      .map(m => m[1].trim()).filter(Boolean)
+    LOGO_CONTENT = layers.join('\n')
+      .replace(/\s+inkscape:[a-z-]+="[^"]*"/g, '')
+      .replace(/\s+sodipodi:[a-z-]+="[^"]*"/g, '')
+      .replace(/\s+id="[^"]*"/g, '')
+  } catch (_) { /* renders without logo watermark */ }
+  render()
+}
+
+// ── SVG helpers ───────────────────────────────────────────────────────────
+function logoMark(cx, cy, size, opacity) {
+  if (!LOGO_CONTENT) return ''
+  const x  = cx - size / 2, y = cy - size / 2, scale = size / 168
+  const op = opacity != null ? ` opacity="${opacity}"` : ''
+  return `  <g transform="translate(${x.toFixed(2)},${y.toFixed(2)}) scale(${scale.toFixed(6)}) translate(-34,-34)"${op}>\n${LOGO_CONTENT}\n  </g>`
+}
+
+function trackGradient() {
+  return `    <linearGradient id="track" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0%"   stop-color="#2ea44f"/>
+      <stop offset="50%"  stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>`
+}
+
+// ── Generators ────────────────────────────────────────────────────────────
+function makeSeal(level, type) {
+  const { name: ln, color, textColor: tc } = LEVELS[level]
+  const tn = TYPES[type]
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" role="img" aria-label="OTL: ${ln} ${tn}">
+  <title>OTL: ${ln} ${tn}</title>
+  <defs><clipPath id="c"><rect width="56" height="56" rx="8"/></clipPath></defs>
+  <g clip-path="url(#c)">
+    <rect width="56" height="56" fill="${color}"/>
+${logoMark(28, 26, 48, 0.18)}
+  </g>
+  <text x="28" y="26" text-anchor="middle" dominant-baseline="central"
+        font-family="${FONT}" font-size="20" font-weight="700" fill="${tc}">${level}</text>
+  <text x="28" y="40" text-anchor="middle" dominant-baseline="central"
+        font-family="${FONT}" font-size="7" font-weight="600" fill="${tc}">${ln}</text>
+  <text x="28" y="50" text-anchor="middle" dominant-baseline="central"
+        font-family="${FONT}" font-size="7" font-weight="500" fill="${tc}" fill-opacity="0.70">${tn}</text>
+</svg>`
+}
+
+function makeStrip(level, type) {
+  const { name: ln, color, idx: li } = LEVELS[level]
+  const tn = TYPES[type]
+  const mx = TRACK_X1 + (li / 4) * TRACK_W
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="40" role="img" aria-label="OTL: ${ln} ${tn}">
+  <title>OTL: ${ln} ${tn}</title>
+  <defs>
+    <clipPath id="c"><rect width="${W}" height="40" rx="8"/></clipPath>
+    <clipPath id="m"><circle cx="${mx.toFixed(1)}" cy="28" r="10"/></clipPath>
+${trackGradient()}
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="${W}" height="40" fill="${DARK}"/>
+    <rect width="${LEFT_W}" height="40" fill="${DARKER}"/>
+  </g>
+  <text x="34" y="20" text-anchor="middle" dominant-baseline="central"
+        font-family="${FONT}" font-size="9" font-weight="600" fill="${LABEL_COL}">${tn}</text>
+  <text x="172" y="12" text-anchor="middle" dominant-baseline="central"
+        font-family="${FONT}" font-size="10" font-weight="600" fill="${color}">${ln}</text>
+  <rect x="${TRACK_X1}" y="26" width="${TRACK_W}" height="4" rx="2" fill="url(#track)" opacity=".4"/>
+  <circle cx="${mx.toFixed(1)}" cy="28" r="10" fill="${DARKER}" stroke="${color}" stroke-width="1.5"/>
+  <g clip-path="url(#m)">
+${logoMark(mx, 28, 17, 0.25)}
+  </g>
+  <text x="${mx.toFixed(1)}" y="28" text-anchor="middle" dominant-baseline="central"
+        font-family="${FONT}" font-size="7" font-weight="700" fill="${WHITE}">${level}</text>
+</svg>`
+}
+
+function makeCompound(rows) {
+  const ROW_H = 26, h = rows.length * ROW_H + 8
+  const mr = 9, ls = mr * 1.7
+  const clips = rows.map(({ level }, i) => {
+    const cx = (TRACK_X1 + (LEVELS[level].idx / 4) * TRACK_W).toFixed(1)
+    const cy = i * ROW_H + 13
+    return `    <clipPath id="m${i}"><circle cx="${cx}" cy="${cy}" r="${mr}"/></clipPath>`
+  }).join('\n')
+  const rowsSvg = rows.map(({ level, type }, i) => {
+    const { name: ln, color, idx: li } = LEVELS[level]
+    const tn = TYPES[type], cy = i * ROW_H + 13
+    const mx = TRACK_X1 + (li / 4) * TRACK_W
+    return `  <text x="34" y="${cy}" text-anchor="middle" dominant-baseline="central"
+        font-family="${FONT}" font-size="8" font-weight="600" fill="${LABEL_COL}">${tn}</text>
+  <rect x="${TRACK_X1}" y="${cy - 2}" width="${TRACK_W}" height="4" rx="2" fill="url(#track)" opacity=".35"/>
+  <circle cx="${mx.toFixed(1)}" cy="${cy}" r="${mr}" fill="${DARKER}" stroke="${color}" stroke-width="1.5"/>
+  <g clip-path="url(#m${i})">
+${logoMark(mx, cy, ls, 0.25)}
+  </g>
+  <text x="${mx.toFixed(1)}" y="${cy}" text-anchor="middle" dominant-baseline="central"
+        font-family="${FONT}" font-size="6" font-weight="700" fill="${WHITE}">${level}</text>`
+  }).join('\n')
+  const aria = rows.map(r => `${LEVELS[r.level].name} ${TYPES[r.type]}`).join(' + ')
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h}" role="img" aria-label="OTL: ${aria}">
+  <title>OTL: ${aria}</title>
+  <defs>
+    <clipPath id="c"><rect width="${W}" height="${h}" rx="8"/></clipPath>
+${clips}
+${trackGradient()}
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="${W}" height="${h}" fill="${DARK}"/>
+    <rect width="${LEFT_W}" height="${h}" fill="${DARKER}"/>
+  </g>
+${rowsSvg}
+</svg>`
+}
+
+// ── Label string ──────────────────────────────────────────────────────────
+function labelString() {
+  if (state.style === 'compound')
+    return 'OTL:' + state.rows.map(r => `${r.level}-${r.type}`).join('+')
+  return `OTL:${state.level}-${state.type}`
+}
+
+// ── Render ────────────────────────────────────────────────────────────────
+function render() {
+  currentSVG = state.style === 'seal'     ? makeSeal(state.level, state.type)
+             : state.style === 'strip'    ? makeStrip(state.level, state.type)
+             :                              makeCompound(state.rows)
+  document.getElementById('preview').innerHTML = currentSVG
+  document.getElementById('label-string').textContent = labelString()
+}
+
+// ── UI builders ───────────────────────────────────────────────────────────
+function buildSinglePickers() {
+  document.getElementById('level-picker').innerHTML =
+    Object.entries(LEVELS).map(([k, l]) =>
+      `<button class="lvl-btn${k === state.level ? ' active' : ''}" style="--lc:${l.color}"
+               onclick="pickLevel('${k}')">
+        <span class="lvl-dot"></span><span class="lvl-letter">${k}</span>${l.name}
+       </button>`
+    ).join('')
+
+  document.getElementById('type-picker').innerHTML =
+    Object.entries(TYPES).map(([k, n]) =>
+      `<button class="type-btn${k === state.type ? ' active' : ''}"
+               onclick="pickType('${k}')">${n}</button>`
+    ).join('')
+
+  document.getElementById('lvl-desc').textContent = LEVELS[state.level].desc
+}
+
+function renderRows() {
+  const usedTypes = new Set(state.rows.map(r => r.type))
+  document.getElementById('row-list').innerHTML = state.rows.map((row, i) => `
+    <div class="c-row">
+      <span class="c-row-num">${i + 1}</span>
+      <div class="btn-group">
+        ${Object.entries(LEVELS).map(([k, l]) =>
+          `<button class="c-lvl-btn${row.level === k ? ' active' : ''}"
+                   style="--lc:${l.color};--ltc:${l.textColor}" title="${l.name}"
+                   onclick="pickRowLevel(${i},'${k}')">${k}</button>`
+        ).join('')}
+      </div>
+      <span class="c-sep"></span>
+      <div class="btn-group">
+        ${Object.entries(TYPES).map(([k, n]) => {
+          const taken = k !== row.type && usedTypes.has(k)
+          return `<button class="c-type-btn${row.type === k ? ' active' : ''}"
+                   ${taken ? 'disabled' : `onclick="pickRowType(${i},'${k}')"`}>${n}</button>`
+        }).join('')}
+      </div>
+      <button class="c-remove" title="Remove row"
+              ${state.rows.length === 1 ? 'disabled' : ''}
+              onclick="removeRow(${i})">×</button>
+    </div>`
+  ).join('')
+
+  document.getElementById('add-row-btn').disabled = state.rows.length >= 6
+}
+
+// ── Event handlers ────────────────────────────────────────────────────────
+function onStyleChange() {
+  state.style = document.getElementById('style-select').value
+  const isSingle   = state.style !== 'compound'
+  document.getElementById('single-pickers').hidden   = !isSingle
+  document.getElementById('compound-pickers').hidden =  isSingle
+  render()
+}
+
+function pickLevel(l)         { state.level = l;          buildSinglePickers(); render() }
+function pickType(t)          { state.type  = t;          buildSinglePickers(); render() }
+function pickRowLevel(i, l)   { state.rows[i].level = l;  renderRows();         render() }
+function pickRowType(i, t)    { state.rows[i].type  = t;  renderRows();         render() }
+
+function addRow() {
+  if (state.rows.length >= 6) return
+  const usedTypes = new Set(state.rows.map(r => r.type))
+  const nextType  = Object.keys(TYPES).find(t => !usedTypes.has(t)) ?? 'txt'
+  state.rows.push({ level: 'H', type: nextType })
+  renderRows(); render()
+}
+
+function removeRow(i) {
+  if (state.rows.length <= 1) return
+  state.rows.splice(i, 1)
+  renderRows(); render()
+}
+
+// ── Actions ───────────────────────────────────────────────────────────────
+function flash(id) {
+  const el = document.getElementById(id)
+  el.classList.add('flash')
+  setTimeout(() => el.classList.remove('flash'), 1500)
+}
+
+function copySVG()   { navigator.clipboard.writeText(currentSVG).then(() => flash('copy-svg-btn')) }
+function copyLabel() { navigator.clipboard.writeText(labelString()).then(() => flash('copy-label-btn')) }
+
+function downloadSVG() {
+  const name = labelString().replace('OTL:', 'OTL-').replace(/\+/g, '_')
+  const url  = URL.createObjectURL(new Blob([currentSVG], { type: 'image/svg+xml' }))
+  Object.assign(document.createElement('a'), { href: url, download: `${name}.svg` }).click()
+  URL.revokeObjectURL(url)
+}
+
+// ── Label import ──────────────────────────────────────────────────────────
+function parseLabelString(str) {
+  const body = str.trim().match(/^OTL:(.+)$/i)?.[1]
+  if (!body) return { error: 'Must start with OTL:' }
+  const parts = body.split('+')
+  if (parts.length > 6) return { error: 'Maximum 6 rows' }
+  const pairs = []
+  for (const part of parts) {
+    const m = part.match(/^([HACGX])-([a-z]+)$/i)
+    if (!m) return { error: `Invalid pair: "${part}"` }
+    const level = m[1].toUpperCase(), type = m[2].toLowerCase()
+    if (!LEVELS[level]) return { error: `Unknown level: "${level}"` }
+    if (!TYPES[type])   return { error: `Unknown type: "${type}"` }
+    pairs.push({ level, type })
+  }
+  if (pairs.length > 1) {
+    const types = pairs.map(p => p.type)
+    const dup   = types.find((t, i) => types.indexOf(t) !== i)
+    if (dup) return { error: `Duplicate type: "${dup}"` }
+  }
+  return { pairs }
+}
+
+function onLabelInput() {
+  const val = document.getElementById('label-input').value
+  const inp = document.getElementById('label-input')
+  const msg = document.getElementById('label-input-msg')
+  const btn = document.getElementById('apply-label-btn')
+  if (!val.trim()) {
+    inp.className = ''; msg.className = 'import-msg'; msg.textContent = ''; btn.disabled = true
+    return
+  }
+  const result = parseLabelString(val)
+  if (result.error) {
+    inp.className = 'error'; msg.className = 'import-msg error'; msg.textContent = result.error; btn.disabled = true
+  } else {
+    inp.className = 'valid'; msg.className = 'import-msg ok'; msg.textContent = '✓ Valid'; btn.disabled = false
+  }
+}
+
+function applyLabel() {
+  const result = parseLabelString(document.getElementById('label-input').value)
+  if (result.error) return
+  const { pairs } = result
+  if (pairs.length === 1) {
+    if (state.style === 'compound') {
+      state.style = 'strip'
+      document.getElementById('style-select').value = 'strip'
+      document.getElementById('single-pickers').hidden = false
+      document.getElementById('compound-pickers').hidden = true
+    }
+    state.level = pairs[0].level
+    state.type  = pairs[0].type
+    buildSinglePickers()
+  } else {
+    state.style = 'compound'
+    document.getElementById('style-select').value = 'compound'
+    document.getElementById('single-pickers').hidden = true
+    document.getElementById('compound-pickers').hidden = false
+    state.rows = pairs
+    renderRows()
+  }
+  render()
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js', { type: 'module' })
+}
+buildSinglePickers()
+renderRows()
+loadLogo()   // async — re-renders with logo watermarks once fetched
+
+// Apply label from URL hash if present (e.g. linked from 404.html)
+if (location.hash) {
+  const hashed = decodeURIComponent(location.hash.slice(1))
+  if (hashed) {
+    document.getElementById('label-input').value = hashed
+    onLabelInput()
+    applyLabel()
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "name": "@opententacle/labels",
+  "version": "0.0.0",
+  "description": "Generate OpenTentacle Labels SVG badges (seal, strip, compound) for AI-content disclosure.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types":   "./dist/index.d.ts",
+      "import":  "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "main":   "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types":  "./dist/index.d.ts",
+  "files":  ["dist"],
+  "scripts": {
+    "extract-logo": "node scripts/extract-logo.mjs",
+    "prebuild":     "node scripts/extract-logo.mjs",
+    "build":        "tsup",
+    "typecheck":    "tsc --noEmit"
+  },
+  "keywords": ["svg", "badge", "ai", "disclosure", "opententacle"],
+  "license": "MIT",
+  "devDependencies": {
+    "tsup":       "^8.5.0",
+    "typescript": "^5.8.0"
+  }
+}

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Example Blog Post — OTL Labels</title>
+
+  <!-- OpenTentacle Labels -->
+  <meta name="otl:version"    content="1" />
+  <meta name="otl:label"      content="OTL:C-txt OTL:G-img" />
+  <meta name="otl:note"       content="Article drafted with Claude Sonnet, substantially rewritten by author. Hero image generated with Midjourney v6." />
+  <meta name="otl:labeled-by" content="Jane Smith" />
+  <meta name="otl:labeled-at" content="2026-04-19" />
+
+  <!-- Open Graph (also carries OTL) -->
+  <meta property="og:title"   content="Example Blog Post" />
+  <meta property="og:type"    content="article" />
+  <meta property="og:url"     content="https://example.com/blog/example-post" />
+  <meta property="otl:label"  content="OTL:C-txt OTL:G-img" />
+
+  <style>
+    body { font-family: sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+    .otl-badges { display: flex; gap: .5rem; margin: 1rem 0; }
+    .otl-badges img { height: 88px; }
+  </style>
+</head>
+<body>
+
+  <h1>An Example Blog Post</h1>
+
+  <!-- Badges shown inline -->
+  <div class="otl-badges" aria-label="AI content labels">
+    <img src="https://labels.opententacle.com/badges/svg/seal/C-txt.svg"
+         alt="AI Content: Collaborative Text" />
+    <img src="https://labels.opententacle.com/badges/svg/seal/G-img.svg"
+         alt="AI Content: Generated Image" />
+  </div>
+
+  <p>
+    This is a sample blog post demonstrating OpenTentacle Labels. The text was
+    drafted collaboratively with an AI assistant and then substantially rewritten
+    by the human author. The hero image was AI-generated.
+  </p>
+
+  <!-- Schema.org JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "An Example Blog Post",
+    "author": { "@type": "Person", "name": "Jane Smith" },
+    "datePublished": "2026-04-19",
+    "otl:label": "OTL:C-txt OTL:G-img",
+    "otl:version": "1",
+    "otl:note": "Article drafted with Claude Sonnet, substantially rewritten by author. Hero image generated with Midjourney v6."
+  }
+  </script>
+
+</body>
+</html>

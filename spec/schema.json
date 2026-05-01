@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://labels.opententacle.com/spec/schema.json",
+  "title": "OpenTentacle AI Content Label",
+  "description": "Schema for declaring AI involvement in published content. Spec v1.0. Compound labels use the + operator: OTL:H-txt+G-img+C-vid",
+  "type": "object",
+  "required": ["specVersion", "labels"],
+  "additionalProperties": false,
+  "properties": {
+    "specVersion": {
+      "type": "string",
+      "const": "1",
+      "description": "OpenTentacle Labels spec version"
+    },
+    "labelString": {
+      "type": "string",
+      "description": "The raw OTL label string. Single: 'OTL:C-txt'. Compound (multimedia): 'OTL:H-txt+G-img+C-vid'. Space-separated for independent content pieces.",
+      "examples": ["OTL:C-txt", "OTL:H-txt+G-img+C-vid+A-aud", "OTL:H-txt OTL:G-img"]
+    },
+    "labels": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Structured representation of labels. A compound label (OTL:H-txt+G-img) maps to multiple items in this array.",
+      "items": {
+        "type": "object",
+        "required": ["level", "type"],
+        "additionalProperties": false,
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": ["H", "A", "C", "G", "X"],
+            "description": "AI involvement level: H=Human, A=Assisted, C=Collaborative, G=Generated, X=Autonomous"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["txt", "img", "vid", "aud", "code", "mix"],
+            "description": "Content type"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 280,
+            "description": "Optional human-readable note about how AI was used"
+          }
+        }
+      }
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Canonical URL of the labeled content"
+    },
+    "labeledAt": {
+      "type": "string",
+      "format": "date",
+      "description": "ISO 8601 date when this label was applied"
+    },
+    "labeledBy": {
+      "type": "string",
+      "description": "Creator or organization applying the label"
+    }
+  },
+  "examples": [
+    {
+      "specVersion": "1",
+      "labels": [
+        { "level": "C", "type": "txt", "note": "Drafted with Claude, substantially rewritten by author" },
+        { "level": "G", "type": "img", "note": "Hero image generated with Midjourney v6" }
+      ],
+      "url": "https://example.com/my-article",
+      "labeledAt": "2026-04-19",
+      "labeledBy": "Jane Smith"
+    },
+    {
+      "specVersion": "1",
+      "labels": [
+        { "level": "H", "type": "txt" }
+      ],
+      "url": "https://example.com/human-written-post",
+      "labeledAt": "2026-04-19"
+    }
+  ]
+}
